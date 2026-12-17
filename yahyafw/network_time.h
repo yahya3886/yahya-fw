@@ -5,6 +5,7 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include <Preferences.h>
 #include <time.h>
 #include "config.h"
 
@@ -43,6 +44,43 @@ inline String havaKoduMetni(int kod) {
   if (kod >= 80 && kod <= 82) return "Saganak";
   if (kod >= 95) return "Firtinali";
   return "Bilinmiyor";
+}
+
+inline void nvsAyarlariKaydet(const AgHavaDurumu& st) {
+  Preferences prefs;
+  if (!prefs.begin(NVS_NAMESPACE, false)) return;
+
+  if (st.aktifSsid.length() > 0 && st.aktifSsid != "WIFI_ADIN") {
+    prefs.putString("ssid", st.aktifSsid);
+    prefs.putString("pass", st.aktifPass);
+  }
+  prefs.putString("lat", st.latitude);
+  prefs.putString("lon", st.longitude);
+  prefs.putString("temp", st.sicaklikStr);
+  prefs.putString("cond", st.durumStr);
+  prefs.putString("wtime", st.sonHavaZamani);
+
+  prefs.end();
+}
+
+inline void nvsAyarlariYukle(AgHavaDurumu& st) {
+  Preferences prefs;
+  if (!prefs.begin(NVS_NAMESPACE, true)) return;
+
+  String kayitliSsid = prefs.getString("ssid", "");
+  String kayitliPass = prefs.getString("pass", "");
+  if (kayitliSsid.length() > 0 && kayitliSsid != "WIFI_ADIN") {
+    st.aktifSsid = kayitliSsid;
+    st.aktifPass = kayitliPass;
+  }
+
+  st.latitude = prefs.getString("lat", VARSAYILAN_LAT);
+  st.longitude = prefs.getString("lon", VARSAYILAN_LON);
+  st.sicaklikStr = prefs.getString("temp", "--.- C");
+  st.durumStr = prefs.getString("cond", "Veri Yok");
+  st.sonHavaZamani = prefs.getString("wtime", "--:--");
+
+  prefs.end();
 }
 
 inline void manuelSaatAyarla(int saat, int dakika) {
@@ -140,6 +178,7 @@ inline void havaDurumuCek(AgHavaDurumu& st) {
       char saatBuf[8];
       snprintf(saatBuf, sizeof(saatBuf), "%02d:%02d", tm.hours, tm.minutes);
       st.sonHavaZamani = String(saatBuf);
+      nvsAyarlariKaydet(st);
     }
   } else if (httpCode > 0) {
     st.portalVeyaEngelVar = true;
