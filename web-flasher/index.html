@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yahya FW // Web Flasher</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: #0b0f17;
+      color: #e6edf3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .title h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #58a6ff;
+    }
+    .title p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #8b949e;
+    }
+    .nav a {
+      color: #e6edf3;
+      text-decoration: none;
+      border: 1px solid #30363d;
+      background: #161b22;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .nav a:hover {
+      border-color: #58a6ff;
+    }
+    .card {
+      background: #131923;
+      border: 1px solid #263040;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .row:last-child {
+      margin-bottom: 0;
+    }
+    .info {
+      font-size: 12px;
+      color: #9fb0c3;
+    }
+    code {
+      color: #79c0ff;
+    }
+    button {
+      background: #238636;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+      background: #2ea043;
+    }
+    button.secondary {
+      background: #1f6feb;
+    }
+    button.secondary:hover:not(:disabled) {
+      background: #388bfd;
+    }
+    button.warn {
+      background: #9e6a03;
+    }
+    button:disabled {
+      background: #2b313c;
+      color: #7d8590;
+      cursor: not-allowed;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #0b0f17;
+      border: 1px solid #263040;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #3fb950;
+      transition: width 0.15s linear;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #8b949e;
+      margin-top: 6px;
+    }
+    pre {
+      margin: 0;
+      background: #070a0f;
+      border: 1px solid #202936;
+      border-radius: 8px;
+      padding: 12px;
+      height: 240px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">
+        <h1>Yahya FW // Web Flasher</h1>
+        <p>Hedef Dosya: <code>./yahyafw.bin</code> (Adres: <code>0x0</code>)</p>
+      </div>
+      <div class="nav">
+        <a href="../index.html">Ana Sayfa</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="info">Sabit firmware paketi: <code>yahyafw.bin</code></span>
+      </div>
+
+      <div class="row">
+        <button id="connectBtn" class="secondary">Baglan</button>
+        <button id="flashBtn" disabled>yahyafw.bin Flashla</button>
+        <button id="resetBtn" class="warn" disabled>Reset At</button>
+        <button id="clearLogBtn" type="button">Log Temizle</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div class="meta">
+        <span id="statusText">Durum: Hazir</span>
+        <span id="pctText">%0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <pre id="log">Hazir. Baglan butonuna basip seri portu sec.
+</pre>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ESPLoader, Transport } from "https://unpkg.com/esptool-js@0.4.5/bundle.js";
+
+    const FIRMWARE_URL = "./yahyafw.bin";
+    const FLASH_OFFSET = 0x0;
+    const BAUD_RATE = 115200;
+
+    const logEl = document.getElementById("log");
+    const connectBtn = document.getElementById("connectBtn");
+    const flashBtn = document.getElementById("flashBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+    const progressBar = document.getElementById("progressBar");
+    const statusText = document.getElementById("statusText");
+    const pctText = document.getElementById("pctText");
+
+    let transport = null;
+    let esploader = null;
+
+    function log(msg) {
+      logEl.textContent += msg + "\n";
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setProgress(pct, label) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      progressBar.style.width = clamped + "%";
+      pctText.textContent = "%" + clamped;
+      if (label) statusText.textContent = "Durum: " + label;
+    }
+
+    const terminal = {
+      clean() {
+        logEl.textContent = "";
+      },
+      writeLine(data) {
+        log(data);
+      },
+      write(data) {
+        logEl.textContent += data;
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    };
+
+    clearLogBtn.addEventListener("click", () => {
+      logEl.textContent = "";
+      setProgress(0, "Hazir");
+    });
+
+    connectBtn.addEventListener("click", async () => {
+      if (!("serial" in navigator)) {
+        log("HATA: Tarayicida WebSerial destegi yok. Chrome, Edge veya Brave kullan.");
+        setProgress(0, "WebSerial Desteklenmiyor");
+        return;
+      }
+
+      try {
+        setProgress(0, "Port Seciliyor...");
+        const port = await navigator.serial.requestPort();
+        transport = new Transport(port, true);
+        esploader = new ESPLoader({
+          transport,
+          baudrate: BAUD_RATE,
+          romBaudrate: 115200,
+          terminal
+        });
+
+        const chip = await esploader.main();
+        log("Baglanti basarili. Cip: " + chip);
+        setProgress(0, "Baglandi (" + chip + ")");
+        flashBtn.disabled = false;
+        resetBtn.disabled = false;
+      } catch (err) {
+        log("Baglanti hatasi: " + (err && err.message ? err.message : err));
+        setProgress(0, "Baglanti Hatasi");
+      }
+    });
+
+    function uint8ToBinaryString(bytes) {
+      let out = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const sub = bytes.subarray(i, i + chunkSize);
+        out += String.fromCharCode.apply(null, sub);
+      }
+      return out;
+    }
+
+    async function sabitBinYukle() {
+      log("Yukleniyor: " + FIRMWARE_URL);
+      const resp = await fetch(FIRMWARE_URL, { cache: "no-store" });
+      if (!resp.ok) {
+        throw new Error("yahyafw.bin bulunamadi (HTTP " + resp.status + ").");
+      }
+      const ab = await resp.arrayBuffer();
+      return uint8ToBinaryString(new Uint8Array(ab));
+    }
+
+    flashBtn.addEventListener("click", async () => {
+      if (!esploader) return;
+
+      connectBtn.disabled = true;
+      flashBtn.disabled = true;
+      resetBtn.disabled = true;
+
+      try {
+        const data = await sabitBinYukle();
+        setProgress(1, "Yaziliyor...");
+        log(`yahyafw.bin yaziliyor (${data.length} byte -> 0x${FLASH_OFFSET.toString(16)})...`);
+
+        await esploader.writeFlash({
+          fileArray: [{ data, address: FLASH_OFFSET }],
+          flashSize: "keep",
+          flashMode: "keep",
+          flashFreq: "keep",
+          eraseAll: false,
+          compress: true,
+          reportProgress: (fileIndex, written, total) => {
+            const pct = total > 0 ? Math.round((written / total) * 100) : 0;
+            setProgress(pct, "Yaziliyor...");
+          }
+        });
+
+        setProgress(100, "Yeniden Baslatiliyor...");
+        await esploader.hardReset();
+        log("TAMAMLANDI! yahyafw.bin flashlandi ve cihaz resetlendi.");
+        setProgress(100, "Tamamlandi");
+      } catch (err) {
+        log("Flash hatasi: " + (err && err.message ? err.message : err));
+        setProgress(0, "Flash Hatasi");
+      } finally {
+        connectBtn.disabled = false;
+        flashBtn.disabled = false;
+        resetBtn.disabled = false;
+      }
+    });
+
+    resetBtn.addEventListener("click", async () => {
+      if (!esploader) return;
+      try {
+        await esploader.hardReset();
+        log("Cihaza hard reset gonderildi.");
+        setProgress(0, "Reset Atildi");
+      } catch (err) {
+        log("Reset hatasi: " + (err && err.message ? err.message : err));
+      }
+    });
+  </script>
+</body>
+</html>
