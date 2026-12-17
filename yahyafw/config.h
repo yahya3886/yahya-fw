@@ -11,7 +11,10 @@ static const char* FW_NAME = "Yahya FW";
 static const char* FW_VERSION = "1.0.0-beta.4";
 static const char* FW_URL = "https://github.com/yahya3886/yahya-fw";
 
-// Varsayilan Wi-Fi Bilgileri (NVS yok, anlik oturumda tutulur)
+// NVS Ayarlari
+static const char* NVS_NAMESPACE = "yahyafw";
+
+// Varsayilan Wi-Fi Bilgileri (NVS'de kayit yoksa kullanilir)
 static const char* VARSAYILAN_SSID = "WIFI_ADIN";
 static const char* VARSAYILAN_PASS = "WIFI_SIFRE";
 
