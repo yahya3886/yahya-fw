@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yahya FW // M5StickC Plus2</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: #0b0f17;
+      color: #e6edf3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .hero {
+      background: #131923;
+      border: 1px solid #263040;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      color: #58a6ff;
+      background: rgba(88, 166, 255, 0.12);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      color: #ffffff;
+    }
+    .hero p {
+      margin: 0 0 18px;
+      color: #9fb0c3;
+      font-size: 14px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #238636;
+    }
+    .btn:hover {
+      background: #2ea043;
+    }
+    .btn.secondary {
+      background: #1f6feb;
+    }
+    .btn.secondary:hover {
+      background: #388bfd;
+    }
+    .btn.ghost {
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+    }
+    .btn.ghost:hover {
+      border-color: #58a6ff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #131923;
+      border: 1px solid #263040;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #79c0ff;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: #9fb0c3;
+    }
+    pre {
+      margin: 0;
+      background: #070a0f;
+      border: 1px solid #202936;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 12px;
+      color: #c9d1d9;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="badge">v1.0.0-beta.4 // NVS-FREE // M5STICKC PLUS2</span>
+      <h1>Yahya FW</h1>
+      <p>
+        M5StickC Plus2 (ESP32) icin gelistirilmis; NTP + RTC saat senkronu, Open-Meteo hava durumu,
+        ekran klavyeli Wi-Fi baglantisi, seri port kontrolu ve oturum ici (NVS kullanmayan)
+        yapida moduler acik kaynak firmware.
+      </p>
+      <div class="actions">
+        <a class="btn" href="./web-flasher/index.html">Web Flasher'i Ac</a>
+        <a class="btn secondary" href="https://github.com/yahya3886/yahya-fw" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn ghost" href="./README.md">README</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Saat ve Hava Durumu</h2>
+        <p>NTP uzerinden RTC senkronu, Open-Meteo anlik sicaklik ve hava durumu bilgisi, seri porttan manuel saat/tarih ayari.</p>
+      </div>
+      <div class="card">
+        <h2>Ekran Klavyesi &amp; NVS-Free</h2>
+        <p>BtnB ile gezilip BtnA ile secilen Wi-Fi tarama ve sifre giris arayuzu. Ayarlar kalici NVS yerine anlik oturumda tutulur.</p>
+      </div>
+      <div class="card">
+        <h2>Moduler Mimari</h2>
+        <p>Kod tabani yahyafw.ino, config.h, network_time.h ve ui.h dosyalarina ayrilmistir; flasher ./web-flasher/index.html altindadir.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Dizin Yapisi</h2>
+      <pre>yahyafw/
+├── yahyafw.ino
+├── config.h
+├── network_time.h
+├── ui.h
+├── index.html
+├── README.md
+└── web-flasher/
+    ├── index.html
+    └── yahyafw.bin</pre>
+    </section>
+  </div>
+</body>
+</html>
