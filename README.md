@@ -1,8 +1,8 @@
 # Yahya FW
 
-**M5StickC Plus2** için geliştirilmiş; **NTP + RTC** saat senkronizasyonu, **Open-Meteo** hava durumu, ekran klavyeli Wi-Fi bağlantısı, seri port kontrolü ve **NVS kullanmayan (oturum içi)** bellek yapısına sahip modüler açık kaynak firmware.
+**M5StickC Plus2** için geliştirilmiş; **NTP + RTC** saat senkronizasyonu, **Open-Meteo** hava durumu, ekran klavyeli Wi-Fi bağlantısı, seri port kontrolü ve **NVS (`Preferences`) üzerinden kalıcı kayıt** yapısına sahip modüler açık kaynak firmware.
 
-> **Not:** Proje henüz **beta geliştirilme aşamasındadır**; özellikler, arayüz ve flasher akışı aktif olarak geliştirilmekte ve test edilmektedir.
+> **Not:** Proje henüz **beta geliştirilme aşamasındadır**; özellikler, ekran arayüzü ve Web Flasher akışı aktif olarak geliştirilmekte ve test edilmektedir.
 
 - **Cihaz:** M5StickC Plus2 (ESP32)
 - **Sürüm:** `v1.0.0-beta.4` (Aktif Beta Geliştirme)
@@ -14,9 +14,9 @@
 ## Özellikler
 
 - **Saat ve Tarih:** NTP (`pool.ntp.org`, `time.google.com`, `TRT-3`) üzerinden otomatik senkronizasyon, dahili RTC kaydı ve seri porttan manuel saat/tarih ayarı.
-- **Hava Durumu:** Open-Meteo API üzerinden anlık sıcaklık ve hava durumu kodu çevirisi (varsayılan konum: İstanbul).
-- **Ekran Wi-Fi Tarayıcı ve Klavye:** Cihaz üzerinden ağ tarama, `BtnB` ile gezinme ve `BtnA` ile şifre girerek oturum içi bağlanma.
-- **NVS-Free Yapı:** Wi-Fi bilgileri kalıcı NVS belleğe yazılmaz; yalnızca aktif çalışma oturumunda tutulur.
+- **Hava Durumu:** Open-Meteo API üzerinden anlık sıcaklık ve hava durumu kodu çevirisi (varsayılan konum: İstanbul) ve son verinin NVS'de saklanması.
+- **Ekran Wi-Fi Tarayıcı ve Klavye:** Cihaz üzerinden ağ tarama, `BtnB` ile gezinme ve `BtnA` ile şifre girerek bağlanma ve ayarları NVS'ye kaydetme.
+- **Kalıcı NVS Kayıt:** Wi-Fi bilgileri, konum ve son hava durumu NVS (`Preferences`) üzerinde tutulur; güç kesilse veya cihaz pilsiz yeniden başlasa bile geri yüklenir.
 - **Hakkında ve QR Ekranı:** Sürüm bilgisi, çalışma süresi ve depo QR kodu.
 
 ---
