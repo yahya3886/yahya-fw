@@ -25,8 +25,9 @@ void seriKomutlariIsle() {
             String ssid = serialSatir.substring(ilk + 1, ikinci);
             String pass = serialSatir.substring(ikinci + 1);
             wifiBaglantiBaslat(agDurumu, ssid, pass);
-            mesajYaz(agDurumu, "WIFI AYARLANDI", 2500);
-            Serial.println("OK: Wi-Fi ayarlandi: " + ssid);
+            nvsAyarlariKaydet(agDurumu);
+            mesajYaz(agDurumu, "WIFI KAYDEDILDI", 2500);
+            Serial.println("OK: Wi-Fi ayarlandi ve kaydedildi: " + ssid);
           }
         } else if (serialSatir.startsWith("saat:")) {
           String parca = serialSatir.substring(5);
@@ -35,7 +36,8 @@ void seriKomutlariIsle() {
             int h = parca.substring(0, nokta).toInt();
             int m = parca.substring(nokta + 1).toInt();
             manuelSaatAyarla(h, m);
-            mesajYaz(agDurumu, "SAAT AYARLANDI", 2000);
+            nvsAyarlariKaydet(agDurumu);
+            mesajYaz(agDurumu, "SAAT KAYDEDILDI", 2000);
             Serial.printf("OK: Saat %02d:%02d\n", h, m);
           }
         } else if (serialSatir.startsWith("tarih:")) {
@@ -47,7 +49,8 @@ void seriKomutlariIsle() {
             int a = parca.substring(n1 + 1, n2).toInt();
             int y = parca.substring(n2 + 1).toInt();
             manuelTarihAyarla(g, a, y);
-            mesajYaz(agDurumu, "TARIH AYARLANDI", 2000);
+            nvsAyarlariKaydet(agDurumu);
+            mesajYaz(agDurumu, "TARIH KAYDEDILDI", 2000);
             Serial.printf("OK: Tarih %02d.%02d.%04d\n", g, a, y);
           }
         }
@@ -67,6 +70,7 @@ void setup() {
   StickCP2.Display.setTextWrap(false);
   StickCP2.Display.fillScreen(BLACK);
 
+  nvsAyarlariYukle(agDurumu);
   acilisEkraniCiz();
 
   if (agDurumu.aktifSsid.length() > 0 && agDurumu.aktifSsid != "WIFI_ADIN") {
@@ -86,6 +90,7 @@ void setup() {
     saatNtpSenkronizeEt(agDurumu);
     havaDurumuCek(agDurumu);
     agDurumu.sonHavaGuncelleme = millis();
+    nvsAyarlariKaydet(agDurumu);
   }
 
   bruceGecis(WHITE);
@@ -139,7 +144,8 @@ void loop() {
         StickCP2.Display.setCursor(10, 35);
         StickCP2.Display.println("Baglaniliyor...");
         wifiBaglantiBaslat(agDurumu, uiDurumu.secilenSsid, uiDurumu.girilenSifre);
-        mesajYaz(agDurumu, "WIFI AYARLANDI", 2500);
+        nvsAyarlariKaydet(agDurumu);
+        mesajYaz(agDurumu, "WIFI KAYDEDILDI", 2500);
         delay(1200);
         uiDurumu.aktif = EKRAN_ANA;
         StickCP2.Display.fillScreen(BLACK);
@@ -189,6 +195,7 @@ void loop() {
         saatNtpSenkronizeEt(agDurumu);
         havaDurumuCek(agDurumu);
         agDurumu.sonHavaGuncelleme = millis();
+        nvsAyarlariKaydet(agDurumu);
       } else {
         mesajYaz(agDurumu, "WIFI YOK", 2000);
       }
